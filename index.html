@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d18" />
+  <title>Hand Voxel Studio</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Hand Voxel Studio">
+        <span class="brand-mark">H</span>
+        <span class="brand-copy"><strong>HAND VOXEL <b>STUDIO</b></strong><small>BIMANUAL INTERACTION ENGINE</small></span>
+      </a>
+      <div class="system-indicator"><i id="systemDot"></i><span id="systemStatus">SYSTEM READY</span></div>
+    </header>
+
+    <main class="layout">
+      <section class="workspace panel">
+        <div class="section-heading">
+          <div><span class="eyebrow">CREATION ENVIRONMENT</span><h1>3D Workspace</h1><p>Build and manipulate voxel objects in real time.</p></div>
+          <span class="live-pill"><i></i> LIVE VIEW</span>
+        </div>
+        <div id="scene-container">
+          <div class="scene-tag">PERSPECTIVE VIEW</div>
+          <div class="scene-hint">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Click to build / delete</div>
+          <div id="sceneError" class="scene-error" hidden></div>
+        </div>
+        <div class="toolbar">
+          <div class="tool-tabs"><button id="buildModeBtn" class="tool-button active">＋ Build mode</button><button id="deleteModeBtn" class="tool-button">⌫ Delete mode</button></div>
+          <div class="tool-tabs"><button id="resetViewBtn" class="tool-button">Reset view</button><button id="resetWorldBtn" class="tool-button danger">Reset world</button></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><small>VOXEL BLOCKS</small><strong id="blockCount">0</strong></div>
+          <div class="stat"><small>TRACKED HANDS</small><strong id="handCount">0 <em>/ 2</em></strong></div>
+          <div class="stat"><small>LANDMARKS</small><strong id="landmarkCount">0</strong></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel side-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">INPUT SOURCE</span><h2>Camera Control</h2></div><span id="cameraSystemStatus" class="status-chip">OFFLINE</span></div>
+          <div class="camera-preview"><video id="webcam" autoplay playsinline muted></video><div id="cameraPlaceholder" class="camera-placeholder"><span class="camera-glyph">◉</span><strong>Camera disconnected</strong><small>Connect a camera to begin tracking</small></div></div>
+          <label class="field-label" for="cameraSelect">CAMERA DEVICE</label>
+          <select id="cameraSelect"><option value="">Choose camera device</option></select>
+          <button id="cameraBtn" class="primary-button">ACTIVATE CAMERA</button>
+          <p id="cameraStatus" class="helper-text" aria-live="polite">Camera is not initialized.</p>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">LANDMARK DETECTION</span><h2>Dual Hand Monitor</h2></div><span id="trackingStatus" class="status-chip">WAITING</span></div>
+          <div class="hand-grid">
+            <article class="hand-card"><div class="hand-card-title"><strong>LEFT HAND</strong><span id="leftStatus">NOT FOUND</span></div><canvas id="leftHandCanvas" width="320" height="190"></canvas><div class="hand-data"><span>Gesture</span><b id="leftGesture">None</b></div><div class="hand-data"><span>Action</span><b id="leftAction">Idle</b></div></article>
+            <article class="hand-card"><div class="hand-card-title"><strong>RIGHT HAND</strong><span id="rightStatus">NOT FOUND</span></div><canvas id="rightHandCanvas" width="320" height="190"></canvas><div class="hand-data"><span>Gesture</span><b id="rightGesture">None</b></div><div class="hand-data"><span>Action</span><b id="rightAction">Idle</b></div></article>
+          </div>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">TWO-HAND CONTROL</span><h2>Bimanual Engine</h2></div></div>
+          <div class="bimanual-status"><span class="bimanual-symbol">✣</span><div><strong id="bimanualAction">Waiting for both hands</strong><small>Pinch with both hands to scale and rotate the voxel group.</small></div></div>
+          <div class="hand-data"><span>Hand distance</span><b id="handDistance">—</b></div>
+          <div class="hand-data"><span>Engine status</span><b id="handSystemStatus">Standby</b></div>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">BUILD SETTINGS</span><h2>Block Material</h2></div></div>
+          <div class="palette" id="colorPalette">
+            <button class="swatch selected" data-color="#38bdf8" style="--swatch:#38bdf8" aria-label="Blue"></button>
+            <button class="swatch" data-color="#22c55e" style="--swatch:#22c55e" aria-label="Green"></button>
+            <button class="swatch" data-color="#f59e0b" style="--swatch:#f59e0b" aria-label="Orange"></button>
+            <button class="swatch" data-color="#ef4444" style="--swatch:#ef4444" aria-label="Red"></button>
+            <button class="swatch" data-color="#a78bfa" style="--swatch:#a78bfa" aria-label="Purple"></button>
+            <button class="swatch" data-color="#f472b6" style="--swatch:#f472b6" aria-label="Pink"></button>
+            <button class="swatch" data-color="#e2e8f0" style="--swatch:#e2e8f0" aria-label="White"></button>
+            <button class="swatch" data-color="#64748b" style="--swatch:#64748b" aria-label="Slate"></button>
+          </div>
+          <button id="addBtn" class="primary-button add-button">＋ ADD VOXEL BLOCK</button>
+          <button id="clearBtn" class="subtle-button">CLEAR ALL BLOCKS</button>
+        </section>
+
+        <section class="panel side-panel reference-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">QUICK GUIDE</span><h2>Gesture Reference</h2></div></div>
+          <div class="gesture-row"><span>👌</span><p>LEFT HAND · PINCH</p><b>Rotate group</b></div>
+          <p class="guide-detail">Sentuhkan ujung ibu jari dan telunjuk kiri, tahan, lalu gerakkan tangan ke kiri/kanan atau atas/bawah. Lepaskan untuk berhenti.</p>
+          <div class="gesture-row"><span>👌</span><p>RIGHT HAND · PINCH</p><b>Add block</b></div>
+          <p class="guide-detail">Sentuhkan ibu jari dan telunjuk kanan sekali. Satu blok ditambahkan pada arah telunjuk di area 3D. Lepaskan sebelum melakukan pinch berikutnya.</p>
+          <div class="gesture-row"><span>✊</span><p>RIGHT HAND · FIST</p><b>Delete block</b></div>
+          <p class="guide-detail">Kepalkan tangan kanan ketika telunjuk mengarah ke blok yang ingin dihapus. Sistem menghapus blok yang terkena ray dari posisi telunjuk; arahkan ke blok dengan tepat.</p>
+          <div class="gesture-row"><span>✣</span><p>BOTH HANDS · PINCH</p><b>Scale / rotate</b></div>
+          <p class="guide-detail">Lakukan pinch dengan kedua tangan. Jauhkan kedua tangan untuk memperbesar, dekatkan untuk memperkecil, dan ubah sudut garis antar-telunjuk untuk memutar. Mode dua tangan mengambil prioritas dari gesture satu tangan.</p>
+          <div class="guide-callout"><strong>Tips agar gesture terbaca</strong><ul><li>Pastikan seluruh telapak dan ujung jari terlihat.</li><li>Jaga jarak sekitar 40–100 cm dari kamera sebagai titik awal.</li><li>Gunakan pencahayaan dari depan dan latar yang tidak terlalu ramai.</li><li>Lakukan gesture perlahan, tahan sekitar setengah detik, lalu lepaskan.</li><li>Jangan menutup satu tangan dengan tangan lainnya.</li></ul></div>
+          <div class="guide-callout"><strong>Alur penggunaan</strong><ol><li>Jalankan Iriun Webcam di ponsel dan PC.</li><li>Pilih perangkat Iriun pada Camera Control.</li><li>Klik Activate Camera dan izinkan akses kamera.</li><li>Tunggu status kamera ONLINE dan monitor mendeteksi tangan.</li><li>Uji gesture satu per satu sebelum memakai dua tangan.</li></ol></div>
+          <p class="helper-text">Catatan: gesture dikenali dari landmark MediaPipe dan ambang jarak jari. Hasil dapat dipengaruhi sudut tangan, jarak, pencahayaan, dan kualitas kamera.</p>
+        </section>
+      </aside>
+    </main>
+    <footer class="footer"><span>HAND VOXEL STUDIO · REAL-TIME 3D INTERACTION</span><span>THREE.JS + MEDIAPIPE</span></footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
